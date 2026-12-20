@@ -1,0 +1,63 @@
+{
+  "name": "trosob-sprite-editor",
+  "productName": "TRosob",
+  "version": "1.0.0",
+  "description": "TRosob - редактор спрайтов для терминала",
+  "main": "electron/main.cjs",
+  "author": "lemonade",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "npm run dist:linux",
+    "dist:linux": "electron-builder --linux AppImage",
+    "dist:win": "electron-builder --win zip",
+    "dist:all": "electron-builder --linux AppImage --win zip"
+  },
+  "devDependencies": {
+    "electron": "42.4.1",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "ru.trosob.spriteeditor",
+    "productName": "TRosob",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "index.html",
+      "style.css",
+      "main.js",
+      "electron/**/*",
+      "build/icon.png",
+      "build/icon.ico"
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Graphics",
+      "icon": "build/icon.png",
+      "executableName": "trosob",
+      "artifactName": "TRosob-${version}-${arch}.AppImage",
+      "synopsis": "Редактор спрайтов для терминала",
+      "description": "TRosob - редактор ASCII-спрайтов с ANSI-цветами, фигурами и экспортом в .rosb."
+    },
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "TRosob-${version}-win-${arch}.${ext}"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lane-jspg/TRosob.git"
+  }
+}
