@@ -285,6 +285,9 @@
     font-family: inherit;
   }
   #topbar > button:not(.icon-btn):hover { background: var(--cell); }
+  #topbar > button#btn-reference.active {
+    background: var(--selected); border-color: var(--accent);
+  }
   #topbar > button.primary {
     background: var(--accent); border-color: var(--accent); color: #fff;
   }
@@ -523,3 +526,65 @@
     box-shadow: 0 4px 12px rgba(0,0,0,0.4);
   }
   #toast.show { opacity: 1; }
+
+  /* ============================================================
+     REFERENCE WINDOW
+     ============================================================ */
+  .reference-window {
+    position: fixed; left: 0; top: 0; width: 340px; height: 300px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; overflow: hidden;
+    z-index: 180; min-width: 240px; min-height: 180px;
+  }
+  .reference-window[hidden] { display: none; }
+  .reference-window.drag-over { border-color: var(--accent); box-shadow: 0 0 0 2px var(--selected); }
+  .reference-titlebar {
+    height: 30px; flex-shrink: 0; display: flex; align-items: center;
+    padding: 0 6px 0 10px; gap: 8px;
+    background: var(--panel-dark); border-bottom: 1px solid var(--border);
+    cursor: move; user-select: none; touch-action: none;
+  }
+  .reference-title {
+    flex: 1; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);
+  }
+  .reference-close {
+    width: 22px; height: 22px; border: none; background: transparent;
+    color: var(--muted); border-radius: 4px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .reference-close:hover { background: var(--cell); color: var(--text); }
+  .reference-close svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+  #reference-toolbar {
+    flex-shrink: 0; display: flex; align-items: center; flex-wrap: wrap;
+    gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .reference-opacity {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+    font-size: 10px; color: var(--muted); white-space: nowrap;
+  }
+  .reference-opacity input { width: 70px; accent-color: var(--accent); cursor: pointer; }
+  #reference-body {
+    position: relative; flex: 1; min-height: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: repeating-conic-gradient(var(--cell) 0% 25%, var(--bg) 0% 50%) 50% / 16px 16px;
+  }
+  #reference-image {
+    display: none; max-width: 100%; max-height: 100%;
+    object-fit: contain; user-select: none; pointer-events: none;
+  }
+  #reference-empty {
+    padding: 16px; text-align: center; color: var(--muted);
+    font-size: 11px; line-height: 1.6; pointer-events: none;
+  }
+  .reference-window.has-image #reference-empty { display: none; }
+  .reference-window.has-image #reference-image { display: block; }
+  #reference-resize {
+    position: absolute; right: 0; bottom: 0; width: 16px; height: 16px;
+    cursor: nwse-resize; touch-action: none; opacity: 0.55;
+    background: linear-gradient(135deg, transparent 45%, var(--muted) 45%, var(--muted) 55%, transparent 55%),
+                linear-gradient(135deg, transparent 65%, var(--muted) 65%, var(--muted) 75%, transparent 75%);
+  }
+  #reference-resize:hover { opacity: 1; }

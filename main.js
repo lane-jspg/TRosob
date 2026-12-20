@@ -1705,6 +1705,169 @@ function toast(msg) {
 }
 
 /* ============================================================
+   REFERENCE WINDOW
+   ============================================================ */
+const refWindow = $('reference-window');
+const refImage = $('reference-image');
+const refBody = $('reference-body');
+const refFile = $('reference-file');
+
+const REF_KEY = 'trosob-reference';
+
+function refSaveGeometry() {
+  try {
+    localStorage.setItem(REF_KEY, JSON.stringify({
+      left: parseInt(refWindow.style.left) || 0,
+      top: parseInt(refWindow.style.top) || 0,
+      width: parseFloat(refWindow.style.width) || 340,
+      height: parseFloat(refWindow.style.height) || 300,
+      opacity: refOpacity.value,
+      open: !refWindow.hidden,
+    }));
+  } catch (e) {}
+}
+
+const refOpacity = $('reference-opacity');
+
+function refLoadGeometry() {
+  let cfg = null;
+  try { cfg = JSON.parse(localStorage.getItem(REF_KEY) || 'null'); } catch (e) {}
+  if (cfg) {
+    if (typeof cfg.width === 'number') refWindow.style.width = Math.max(240, cfg.width) + 'px';
+    if (typeof cfg.height === 'number') refWindow.style.height = Math.max(180, cfg.height) + 'px';
+    if (typeof cfg.left === 'number') refWindow.style.left = cfg.left + 'px';
+    if (typeof cfg.top === 'number') refWindow.style.top = cfg.top + 'px';
+    if (typeof cfg.opacity === 'number') refOpacity.value = cfg.opacity;
+    refImage.style.opacity = refOpacity.value / 100;
+  }
+  if (!cfg || typeof cfg.left !== 'number') {
+    const w = refWindow.offsetWidth || 340;
+    refWindow.style.left = Math.max(16, window.innerWidth - w - 24) + 'px';
+    refWindow.style.top = '70px';
+  }
+  return cfg;
+}
+
+function refShow(show) {
+  refWindow.hidden = !show;
+  if (show) {
+    refLoadGeometry();
+    $('btn-reference').classList.add('active');
+  } else {
+    $('btn-reference').classList.remove('active');
+  }
+  refSaveGeometry();
+}
+
+$('btn-reference').addEventListener('click', () => refShow(refWindow.hidden));
+$('reference-close').addEventListener('click', () => refShow(false));
+
+/* drag by titlebar */
+let refDrag = null;
+$('reference-titlebar').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button')) return;
+  const rect = refWindow.getBoundingClientRect();
+  refDrag = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+  $('reference-titlebar').setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+$('reference-titlebar').addEventListener('pointermove', (e) => {
+  if (!refDrag) return;
+  const w = refWindow.offsetWidth, h = refWindow.offsetHeight;
+  let left = e.clientX - refDrag.dx;
+  let top = e.clientY - refDrag.dy;
+  left = Math.min(Math.max(-w + 60, left), window.innerWidth - 60);
+  top = Math.min(Math.max(0, top), window.innerHeight - 34);
+  refWindow.style.left = left + 'px';
+  refWindow.style.top = top + 'px';
+});
+const refDragEnd = () => { if (refDrag) { refDrag = null; refSaveGeometry(); } };
+$('reference-titlebar').addEventListener('pointerup', refDragEnd);
+$('reference-titlebar').addEventListener('pointercancel', refDragEnd);
+
+/* resize */
+let refResize = null;
+$('reference-resize').addEventListener('pointerdown', (e) => {
+  const rect = refWindow.getBoundingClientRect();
+  refResize = { x: e.clientX, y: e.clientY, w: rect.width, h: rect.height };
+  $('reference-resize').setPointerCapture(e.pointerId);
+  e.preventDefault();
+  e.stopPropagation();
+});
+$('reference-resize').addEventListener('pointermove', (e) => {
+  if (!refResize) return;
+  const w = Math.max(240, refResize.w + e.clientX - refResize.x);
+  const h = Math.max(180, refResize.h + e.clientY - refResize.y);
+  refWindow.style.width = w + 'px';
+  refWindow.style.height = h + 'px';
+});
+const refResizeEnd = () => { if (refResize) { refResize = null; refSaveGeometry(); } };
+$('reference-resize').addEventListener('pointerup', refResizeEnd);
+$('reference-resize').addEventListener('pointercancel', refResizeEnd);
+
+/* load image */
+function refSetImage(src) {
+  if (!src) {
+    refImage.removeAttribute('src');
+    refWindow.classList.remove('has-image');
+    return;
+  }
+  refImage.src = src;
+  refWindow.classList.add('has-image');
+}
+
+$('reference-load').addEventListener('click', () => refFile.click());
+refFile.addEventListener('change', () => {
+  const file = refFile.files && refFile.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    refSetImage(reader.result);
+    toast('Референс загружен');
+  };
+  reader.readAsDataURL(file);
+  refFile.value = '';
+});
+
+$('reference-clear').addEventListener('click', () => {
+  refSetImage(null);
+  toast('Референс убран');
+});
+
+refOpacity.addEventListener('input', () => {
+  refImage.style.opacity = refOpacity.value / 100;
+  refSaveGeometry();
+});
+
+/* drag and drop */
+['dragenter', 'dragover'].forEach(ev => {
+  refBody.addEventListener(ev, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    refWindow.classList.add('drag-over');
+  });
+});
+['dragleave', 'dragend'].forEach(ev => {
+  refBody.addEventListener(ev, (e) => {
+    e.preventDefault();
+    refWindow.classList.remove('drag-over');
+  });
+});
+refBody.addEventListener('drop', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  refWindow.classList.remove('drag-over');
+  const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    refSetImage(reader.result);
+    toast('Референс загружен');
+  };
+  reader.readAsDataURL(file);
+});
+
+/* ============================================================
    INIT
    ============================================================ */
 function init() {
@@ -1718,6 +1881,11 @@ function init() {
   updateUndoRedoButtons();
   renderBackups();
   updateHomeButtons();
+  const refCfg = refLoadGeometry();
+  if (refCfg && refCfg.open) {
+    refWindow.hidden = false;
+    $('btn-reference').classList.add('active');
+  }
   showPage('page-home');
 
   setInterval(() => {
